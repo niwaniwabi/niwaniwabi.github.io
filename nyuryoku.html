@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>対応可能科目 入力フォーム</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#222;--mut:#667;--line:#d5d8de;--ac:#ff7a2f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#17181b;--card:#23252a;--fg:#eceef2;--mut:#99a;--line:#3a3d45}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.lead{color:var(--mut);font-size:14px;margin:4px 0 0}
+label.f{display:block;margin:10px 0 3px;font-weight:700;font-size:14px}
+small,.msg{color:var(--mut);font-size:13px}
+input[type=text],textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
+.grp{margin:16px 0 2px;font-weight:700;color:var(--ac)}
+.sr{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sr span{flex:1}
+.sr label{position:relative}.sr input{position:absolute;opacity:0}
+.sr b{display:inline-block;width:46px;text-align:center;padding:6px 0;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:400}
+.sr label:has(:checked) b{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.sr input:focus-visible+b{outline:2px solid var(--fg)}
+.btn{padding:11px 18px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:#3b6fd4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#res{display:none}
+#out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;height:110px}
+.err{color:#d33;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>学修サポート 対応可能科目 入力フォーム</h1>
+<p class="lead">担当できる科目を入力してください。入力内容はこのページから外部へ送信されません。最後に作成される回答（ファイルまたは文字）を、担当者へ送ってください。</p>
+
+<div class="card">
+ <label class="f" for="name">名前（必須）</label>
+ <input type="text" id="name" autocomplete="name" placeholder="例：山田 太郎">
+ <small>シフト表に載っている名前と同じ表記で入力してください。</small>
+ <label class="f" for="major">専攻</label>
+ <input type="text" id="major" placeholder="例：心理学">
+ <small>「専門科目のレポート」に〇をつけた場合、この専攻名が早見表に表示されます。</small>
+</div>
+
+<div class="card">
+ <label class="f" style="margin-top:0">対応科目</label>
+ <small>〇＝対応可能　△＝一部・勉強中　✕＝対応不可（未選択は✕として扱います）</small>
+ <div id="subj"></div>
+</div>
+
+<div class="card">
+ <label class="f" for="q" style="margin-top:0">資格など</label>
+ <textarea id="q" rows="3" placeholder="例：全経簿記2級"></textarea>
+ <small>複数ある場合は、改行か「、」で区切ってください。</small>
+</div>
+
+<div class="card">
+ <button class="btn" id="make">回答を作成する</button>
+ <span class="msg" id="msg"></span>
+ <div id="res">
+  <p class="msg" style="margin:12px 0 4px">次のどちらかの方法で担当者に送ってください。</p>
+  <div class="row" style="margin-top:0">
+   <button class="btn s" id="dl">ファイルとして保存</button>
+   <button class="btn s" id="cp">文字をコピー</button>
+  </div>
+  <textarea id="out" readonly style="margin-top:10px" aria-label="回答の内容"></textarea>
+  <p class="msg" id="cmsg"></p>
+ </div>
+</div>
+</main>
+
+<script>
+const LN=['言語','専門科目レポート','情報専攻科目','統計','建築'];
+const DEF=[["e1", "英語Ⅰ（秋学期：英語Ⅱ）", 0], ["leo", "LEO科目", 0], ["as", "レポート作成（アカデミックスキルズ）", -1], ["th", "卒業論文", -1], ["pr", "プレゼンテーション支援", -1], ["rep", "レポート作成（自分の所属する専門科目）", 1], ["inf", "情報活用Ⅰ（秋学期：情報活用Ⅱ）", -1], ["prog", "プログラミング演習Ⅰ", 2], ["app", "アプリケーション開発Ⅰ", 2], ["ms", "Microsoft関連（Word,Excel,Powerpoint）", 2], ["stat", "統計", 3], ["psy", "統計（心理学：HAD、SPSSなど）", 3], ["cg", "CG基礎演習（Photoshop/Illustrator）", 4], ["cad", "CAD系", 4]];
+let SUBJ=DEF.map(([id,name,lane])=>({id,name,lane}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DK='hayami-draft';
+
+function draw(a){
+ $('subj').innerHTML=[0,1,2,3,4,-1].map(li=>{
+  const xs=SUBJ.filter(x=>x.lane===li);if(!xs.length)return'';
+  return`<div class="grp">${li<0?'その他':esc(LN[li]||'その他')}</div>`+xs.map(x=>
+   `<div class="sr"><span>${esc(x.name)}</span>${['〇','△','✕'].map(v=>`<label><input type="radio" name="r_${esc(x.id)}" value="${v}"${a&&a[x.id]===v?' checked':''}><b>${v}</b></label>`).join('')}</div>`).join('');
+ }).join('');
+}
+function collect(){
+ const a={};let miss=0;
+ SUBJ.forEach(x=>{const r=document.querySelector(`input[name="r_${CSS.escape(x.id)}"]:checked`);if(!r)miss++;a[x.id]=r?r.value:'✕'});
+ return{o:{app:'hayami-entry',v:1,name:$('name').value.trim(),major:$('major').value.trim(),a,q:$('q').value.trim(),t:new Date().toISOString().slice(0,10)},miss};
+}
+function saveDraft(){try{localStorage.setItem(DK,JSON.stringify(collect().o))}catch(e){}}
+function restore(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){}
+ if(d){$('name').value=d.name||'';$('major').value=d.major||'';$('q').value=d.q||''}
+ draw(d&&d.a);
+}
+async function init(){
+ try{const r=await fetch('subjects.json?t='+Date.now(),{cache:'no-store'});
+  if(r.ok){const j=await r.json();if(Array.isArray(j.subjects)&&j.subjects.length)SUBJ=j.subjects.map(x=>({id:String(x.id),name:String(x.name),lane:+x.lane}))}}catch(e){}
+ restore();
+}
+$('make').onclick=()=>{
+ const{o,miss}=collect();
+ if(!o.name){$('msg').innerHTML='<span class="err">名前を入力してください</span>';$('name').focus();return}
+ $('msg').textContent=miss?`未選択の${miss}件は✕として扱います`:'';
+ $('out').value=JSON.stringify(o);$('res').style.display='block';$('cmsg').textContent='';
+ $('res').scrollIntoView({behavior:'smooth'});saveDraft();
+};
+$('dl').onclick=()=>{
+ const o=JSON.parse($('out').value),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([$('out').value],{type:'application/json'}));
+ a.download='対応科目_'+o.name.replace(/[\\/:*?"<>|\s]+/g,'_')+'.json';a.click();
+ $('cmsg').textContent='保存しました。このファイルを担当者に送ってください。';
+};
+$('cp').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('out').value)}catch(e){$('out').select();document.execCommand('copy')}
+ $('cmsg').textContent='コピーしました。チャットなどに貼り付けて担当者に送ってください。';
+};
+document.addEventListener('input',saveDraft);
+init();
+</script>
+</body>
+</html>

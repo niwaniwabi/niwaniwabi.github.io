@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "updated": "2026-12-18",
+ "subjects": [
+  {
+   "id": "e1",
+   "name": "英語Ⅰ（秋学期：英語Ⅱ）",
+   "lane": 0,
+   "label": "英語Ⅰ・Ⅱ 対応可能"
+  },
+  {
+   "id": "leo",
+   "name": "LEO科目",
+   "lane": 0,
+   "label": "LEO科目 対応可能"
+  },
+  {
+   "id": "as",
+   "name": "レポート作成（アカデミックスキルズ）",
+   "lane": -1,
+   "label": ""
+  },
+  {
+   "id": "th",
+   "name": "卒業論文",
+   "lane": -1,
+   "label": ""
+  },
+  {
+   "id": "pr",
+   "name": "プレゼンテーション支援",
+   "lane": -1,
+   "label": ""
+  },
+  {
+   "id": "rep",
+   "name": "レポート作成（自分の所属する専門科目）",
+   "lane": 1,
+   "label": ""
+  },
+  {
+   "id": "inf",
+   "name": "情報活用Ⅰ（秋学期：情報活用Ⅱ）",
+   "lane": -1,
+   "label": ""
+  },
+  {
+   "id": "prog",
+   "name": "プログラミング演習Ⅰ",
+   "lane": 2,
+   "label": "プログラミング演習"
+  },
+  {
+   "id": "app",
+   "name": "アプリケーション開発Ⅰ",
+   "lane": 2,
+   "label": "アプリ開発"
+  },
+  {
+   "id": "ms",
+   "name": "Microsoft関連（Word,Excel,Powerpoint）",
+   "lane": 2,
+   "label": "Word・Excel・PowerPoint"
+  },
+  {
+   "id": "stat",
+   "name": "統計",
+   "lane": 3,
+   "label": "統計 対応可能"
+  },
+  {
+   "id": "psy",
+   "name": "統計（心理学：HAD、SPSSなど）",
+   "lane": 3,
+   "label": "心理学統計（HAD・SPSS）"
+  },
+  {
+   "id": "cg",
+   "name": "CG基礎演習（Photoshop/Illustrator）",
+   "lane": 4,
+   "label": "CG基礎演習 対応可能"
+  },
+  {
+   "id": "cad",
+   "name": "CAD系",
+   "lane": 4,
+   "label": "CAD系 対応可能"
+  }
+ ]
+}
