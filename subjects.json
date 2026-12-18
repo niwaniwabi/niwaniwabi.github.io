@@ -42,25 +42,13 @@
    "id": "inf",
    "name": "情報活用Ⅰ（秋学期：情報活用Ⅱ）",
    "lane": -1,
-   "label": ""
+   "label": "情報活用"
   },
   {
    "id": "prog",
-   "name": "プログラミング演習Ⅰ",
+   "name": "プログラミング演習",
    "lane": 2,
-   "label": "プログラミング演習"
-  },
-  {
-   "id": "app",
-   "name": "アプリケーション開発Ⅰ",
-   "lane": 2,
-   "label": "アプリ開発"
-  },
-  {
-   "id": "ms",
-   "name": "Microsoft関連（Word,Excel,Powerpoint）",
-   "lane": 2,
-   "label": "Word・Excel・PowerPoint"
+   "label": "プログラミング"
   },
   {
    "id": "stat",
